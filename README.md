@@ -1,27 +1,27 @@
 <p align="center">
-  <img src="assets/icon.png" width="128" alt="Logo do x-Disk">
+  <img src="assets/icon.png" width="112" alt="Mascote do x-Disk">
 </p>
 
 <h1 align="center">x-Disk</h1>
 
 <p align="center">
-  <b>Transforme o Telegram em um HD ilimitado no Windows.</b><br>
-  Uma letra de unidade no Explorador de Arquivos (ex.: <code>T:</code>), com tudo guardado em um canal privado da sua própria conta do Telegram.
+  <b>Transforme o Telegram em uma unidade de disco ilimitada no Windows.</b><br>
+  Monte sua conta como uma letra no Explorador de Arquivos (ex.: <code>X:</code>), com tudo guardado em um canal privado seu.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-2.0.1-22E1FF?style=for-the-badge" alt="Versão 2.0.1">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 10 e 11">
-  <img src="https://img.shields.io/badge/idioma-pt--BR-3DFF9A?style=for-the-badge" alt="Português do Brasil">
-  <img src="https://img.shields.io/badge/pre%C3%A7o-gr%C3%A1tis-FFD34D?style=for-the-badge" alt="Grátis">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-2.0.1-7DF0C4?style=for-the-badge&labelColor=0B0B0E" alt="Versão 2.0.1">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0B0B0E?style=for-the-badge&logo=windows&logoColor=7DF0C4" alt="Windows 10 e 11">
+  <img src="https://img.shields.io/badge/idioma-pt--BR-7DF0C4?style=for-the-badge&labelColor=0B0B0E" alt="Português do Brasil">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-0B0B0E?style=for-the-badge" alt="Licença MIT">
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/x-Disk-Instalador.exe"><b>⬇ Baixar o instalador</b></a> &nbsp;·&nbsp;
-  <a href="../../releases/latest/download/x-Disk-Portatil.exe"><b>⬇ Baixar a versão portátil</b></a>
+  <a href="../../releases/latest/download/x-Disk-Instalador.exe"><b>⬇ Baixar Instalador</b></a> &nbsp;·&nbsp;
+  <a href="../../releases/latest/download/x-Disk-Portatil.exe"><b>⬇ Baixar Versão Portátil</b></a>
 </p>
 
-![x-Disk: Telegram vira um HD ilimitado no seu PC](docs/imagens/00-capa.png)
+![x-Disk: Telegram vira um HD ilimitado no seu PC](docs/imagens/capa-xdisk.png)
 
 ---
 
@@ -29,7 +29,7 @@
 - [O que é](#o-que-é)
 - [Download e instalação](#download-e-instalação)
 - [Recursos](#recursos)
-- [Tour com imagens](#tour-com-imagens)
+- [Tour pela interface](#tour-pela-interface)
 - [Como funciona por dentro](#como-funciona-por-dentro)
 - [Perguntas frequentes](#perguntas-frequentes)
 - [Compilar a partir do código](#compilar-a-partir-do-código)
@@ -41,93 +41,100 @@
 
 ## O que é
 
-O **x-Disk** monta o Telegram como uma **unidade de disco** no Windows. Depois do login, aparece no Explorador a unidade **x-Disk (T:)**, igual a um pendrive: você copia, abre, renomeia e apaga arquivos normalmente. Por trás, cada arquivo vira uma mensagem no canal privado **x-Disk**, criado sozinho na sua conta.
+O **x-Disk** transforma sua conta do Telegram em uma **unidade local no Windows** (como **x-Disk (X:)**). Você copia, abre, move, renomeia e apaga arquivos direto pelo Explorador de Arquivos — enquanto o motor local divide arquivos maiores que 1,9 GB em partes e guarda tudo no canal privado **x-Disk** da sua própria conta.
 
-O Telegram não limita o espaço total que você guarda, só o tamanho de cada arquivo (2 GB). O x-Disk divide os arquivos maiores em partes automaticamente, então para você é **espaço ilimitado, sem limite de tamanho**.
+![Tela principal do x-Disk com a unidade X: montada](docs/imagens/unidade-xdisk.png)
 
-![Tela principal com a unidade T: montada, 7.085 arquivos, 45 pastas e transferências em andamento](docs/imagens/01-unidade-montada.png)
+---
 
 ## Download e instalação
 
 | Arquivo | Para quem |
 |---|---|
-| [**x-Disk-Instalador.exe**](../../releases/latest/download/x-Disk-Instalador.exe) | Instala com atalho, inicia com o Windows e já instala o WinFsp |
-| [**x-Disk-Portatil.exe**](../../releases/latest/download/x-Disk-Portatil.exe) | Roda sem instalar; guarda os dados na pasta `x-Disk-dados` ao lado do .exe |
+| [**x-Disk-Instalador.exe**](../../releases/latest/download/x-Disk-Instalador.exe) | Instala com atalho, inicia com o Windows e já inclui o WinFsp |
+| [**x-Disk-Portatil.exe**](../../releases/latest/download/x-Disk-Portatil.exe) | Roda sem instalar; guarda tudo na pasta `x-Disk-dados` ao lado do `.exe` |
 
-1. Baixe um dos arquivos acima (ou veja todas as versões em [Releases](../../releases)).
-2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações › Executar assim mesmo** (o programa não tem assinatura digital paga).
-3. Se o Windows pedir permissão para instalar o **WinFsp** (driver que cria a letra de unidade), clique em **Sim**.
-4. Escaneie o QR Code com o Telegram do celular. Pronto: a unidade aparece sozinha.
+1. Baixe uma das opções acima em [Releases](../../releases).
+2. Se o SmartScreen exibir *"O Windows protegeu o computador"*, clique em **Mais informações › Executar assim mesmo** (o build aberto não possui assinatura paga).
+3. Autorize a instalação do **WinFsp** quando solicitado para liberar arquivos de qualquer tamanho.
+4. Faça login pelo **QR Code** (ou telefone) e a unidade aparece montada automaticamente.
 
 **Requisitos:** Windows 10 ou 11 (64 bits) e uma conta do Telegram.
 
+---
+
 ## Recursos
 
-- **Login fácil:** QR Code (padrão) ou número de telefone, com suporte a verificação em duas etapas. Se o build não trouxer `api_id`/`api_hash` embutidos, você pode informá-los diretamente na tela de login.
-- **Login salvo:** entra sozinho ao abrir e depois de reiniciar o PC; sem internet, continua tentando sem perder o login.
-- **Unidade no Explorador:** letra à sua escolha, montada automaticamente, com cache local dos arquivos abertos.
-- **Arquivos de qualquer tamanho:** divididos em partes de até 2 GB sem você perceber.
-- **Mover, renomear e copiar sem reenviar nada:** só o índice muda.
-- **Sincronizar o que já está no Telegram:** traz arquivos de Mensagens Salvas, grupos e canais, organizados em Fotos, Vídeos, Músicas, Documentos, Programas, Compactados e Outros, sem ocupar espaço extra.
-- **Pastas = canais privados:** cada pasta criada na unidade vira um canal privado, e cada canal privado criado no celular vira uma pasta. Funciona nos dois sentidos, inclusive renomear.
-- **Vários computadores:** entre com a mesma conta em outro PC e a unidade aparece igual; as mudanças são mescladas, sem um PC apagar o trabalho do outro.
-- **Ícones e miniaturas rápidos:** cache de carregamento e pré-carregamento em segundo plano das miniaturas de fotos, vídeos, PDFs, documentos e dos ícones de programas.
-- **Entalho / Ilha flutuante:** barra compacta opcional no topo da tela para arrastar arquivos direto para a unidade, acompanhar envios e abrir o disco rápido (oculta automaticamente em tela cheia).
-- **Lixeira integrada:** arquivos apagados ficam em `\Lixeira` por 30 dias antes de sair do Telegram.
-- **Bandeja do sistema:** fechar a janela não desmonta; o app fica rodando quietinho.
-- **Registro em arquivo** (`registro.log`) para diagnóstico.
+- **Interface Spotlight + Mascote:** painel minimalista em tema escuro com o gatinho menta reativo (12 humores configuráveis em **Opções › Aparência**).
+- **Entalho / Ilha flutuante:** barra opcional no topo da tela para arrastar arquivos e pastas direto para a unidade, acompanhar transferências e abrir o disco em 1 clique (oculta automaticamente em jogos e vídeos em tela cheia).
+- **Login salvo e flexível:** QR Code, telefone (com 2FA) e `api_id`/`api_hash` informados na própria tela ou embutidos no build, protegidos com **DPAPI**.
+- **Arquivos sem limite de tamanho:** divisão automática em partes de até 1,9 GB com leitura sob demanda (streaming para vídeos, prévias e ícones).
+- **Pastas ↔ Canais privados:** cada pasta criada na raiz da unidade vira um canal privado no Telegram, e canais privados criados pelo celular viram pastas no PC.
+- **Sincronizar conversas:** importa arquivos de Mensagens Salvas, grupos e canais escolhidos para `\Telegram\<conversa>\<categoria>` sem duplicar dados.
+- **Vários computadores:** índice sincronizado no canal com mesclagem em 3 vias e histórico das 10 últimas versões para restauração.
+- **Lixeira integrada:** arquivos apagados vão para `\Lixeira` e ficam guardados por 30 dias antes da remoção definitiva.
+- **Miniaturas e prévias rápidas:** cache inteligente do início/fim dos arquivos (`src/previas.ts`) e pré-carregador de miniaturas em segundo plano (`src/miniaturas.ts`).
+- **Console de Registro ao vivo:** filtros por `Motor`, `rclone` e `Erros`, além de arquivo `registro.log`.
 
-## Tour com imagens
+---
+
+## Tour pela interface
 
 | | |
 |---|---|
-| ![Login por QR Code](docs/imagens/02-login-qr-code.png) | ![Login por telefone](docs/imagens/03-login-telefone.png) |
-| **Login por QR Code:** Telegram › Configurações › Dispositivos › Conectar dispositivo. | **Login por telefone:** código pelo app do Telegram ou SMS. |
-| ![Entrando com o login salvo](docs/imagens/04-login-salvo.png) | ![Conversas para sincronizar](docs/imagens/05-sincronizar-conversas.png) |
-| **Login salvo:** nas próximas vezes entra sozinho. | **Sincronizar:** escolha de onde trazer seus arquivos. |
-| ![Pastas que viram canais privados](docs/imagens/06-pastas-canais.png) | ![Opções de cache e miniaturas](docs/imagens/07-opcoes-miniaturas.png) |
-| **Pastas = canais privados**, com "Trazer de volta". | **Performance:** cache de prévias e pré-carregador de miniaturas. |
-| ![Aparência: Entalho, Ilha e Humor do Gatinho](docs/imagens/07-opcoes-aparencia.png) | ![Entalho flutuante no topo da tela](docs/imagens/10-entalho.png) |
-| **Aparência:** escolha entre Entalho ou Ilha e o humor do mascote. | **Entalho flutuante:** arraste arquivos direto no topo da tela. |
+| ![Entalho flutuante do x-Disk](docs/imagens/entalho-xdisk.png) | ![Aparência: Entalho, Ilha e Humor do Gatinho](docs/imagens/opcoes-aparencia.png) |
+| **Entalho / Ilha flutuante:** arraste arquivos direto no topo da tela. | **Aparência:** escolha entre Entalho, Ilha e o humor do mascote. |
+| ![Login por QR Code](docs/imagens/login-qr.png) | ![Login por telefone](docs/imagens/login-telefone.png) |
+| **Login por QR Code:** conecte apontando a câmera no celular. | **Login por telefone:** código pelo app do Telegram ou SMS. |
+| ![Reconectando com login salvo](docs/imagens/login-salvo.png) | ![Sincronizar conversas](docs/imagens/sync-conversas.png) |
+| **Login salvo:** entra direto ao abrir e após reiniciar o PC. | **Sincronizar:** escolha quais conversas entram em `\Telegram`. |
+| ![Pastas que viram canais privados](docs/imagens/pastas-canais.png) | ![Performance e cache de prévias](docs/imagens/opcoes-performance.png) |
+| **Pastas ↔ Canais privados:** sincronização nos dois sentidos. | **Performance:** pré-carregador de miniaturas e cache de prévias. |
 
-![Registro do que o programa está fazendo](docs/imagens/08-registro.png)
+![Registro de eventos ao vivo do x-Disk](docs/imagens/registro-console.png)
 
-> As imagens usam dados de exemplo.
+> As telas acima usam dados de exemplo.
+
+---
 
 ## Como funciona por dentro
 
-![Diagrama: Explorador, unidade local com rclone e WinFsp, motor do x-Disk e canal privado no Telegram](docs/imagens/09-como-funciona.png)
+![Arquitetura do x-Disk: Explorador, Unidade local, Motor do x-Disk e Telegram](docs/imagens/arquitetura-xdisk.png)
 
 ```
-Explorador do Windows ──► T: (WinFsp + rclone, cache local)
+Explorador do Windows ──► X: (WinFsp + rclone, cache local)
                               │ WebDAV em 127.0.0.1 (porta aleatória + token)
                               ▼
-                     servidor próprio (src/webdav.ts)
-                       │ índice: pastas/arquivos → mensagens   (src/index-store.ts)
+                     servidor local (src/webdav.ts)
+                       │ índice: pastas/arquivos → mensagens (src/index-store.ts)
                        ▼
-                     Telegram — canal privado "x-Disk"   (src/telegram.ts, GramJS/MTProto)
+                     Telegram — canal privado "x-Disk" (src/telegram.ts, GramJS/MTProto)
 ```
 
-- Cada arquivo vira uma mensagem (documento) no canal privado; acima de 1,9 GB é dividido em partes.
-- O **índice** fica em `dados\indice.json` e também no canal (mensagem fixada). Num PC novo, o app acha o canal e restaura o índice; com dois PCs, os índices são mesclados em 3 vias.
-- Leitura sob demanda: abrir um vídeo não baixa o arquivo inteiro. Para ícones e miniaturas, só o começo do arquivo é lido (e o pedaço do ícone nos `.exe`).
-- O servidor local só aceita conexões de `127.0.0.1` com um token aleatório a cada montagem.
+- Cada arquivo vira uma mensagem (documento) no canal privado; acima de 1,9 GB é dividido em partes transparentes.
+- O **índice** fica salvo localmente e espelhado no canal (mensagem fixada) com histórico de versões e merge em 3 vias entre PCs.
+- A leitura é sob demanda: vídeos e miniaturas leem apenas os trechos necessários (e o bloco de ícones no cabeçalho PE de `.exe`/`.dll`).
+- O servidor WebDAV aceita somente conexões locais (`127.0.0.1`) autenticadas com token aleatório por sessão.
+
+---
 
 ## Perguntas frequentes
 
-**É grátis?** Sim. O espaço vem da sua conta do Telegram, que também é gratuita. Não precisa de Premium.
+**É grátis?** Sim. O armazenamento vem da sua própria conta do Telegram, sem precisar de assinatura Premium.
 
-**Alguém além de mim vê meus arquivos?** Não. Eles ficam em canais privados da sua conta, sem link público. O programa não tem servidor próprio.
+**Alguém vê meus arquivos?** Não. Tudo fica em canais privados da sua conta, sem servidor intermediário nem telemetria.
 
-**Se eu desinstalar, perco os arquivos?** Não. Tudo continua no seu Telegram; instale de novo, entre com a mesma conta e a unidade volta igual.
+**Se eu desinstalar, perco os arquivos?** Não. Ao instalar novamente e entrar na mesma conta, o x-Disk localiza o canal e restaura seu índice.
 
-**Para que não serve?** Para arquivos que mudam o tempo todo (banco de dados, jogo instalado). Use para guardar e consultar: fotos, vídeos, documentos, instaladores, cursos e backups.
+**Para que não serve?** Para arquivos alterados dezenas de vezes por segundo (bancos de dados vivos, jogos instalados). É ideal para fotos, vídeos, documentos, instaladores e backups.
 
-**Precisa do WinFsp?** Ele já vem junto. Sem ele o app usa o modo nativo do Windows, limitado a 50 MB por arquivo.
+**Precisa do WinFsp?** O instalador já traz o WinFsp. Sem ele, o x-Disk usa o modo nativo do Windows (`net use`), limitado a 50 MB por arquivo.
+
+---
 
 ## Compilar a partir do código
 
-Precisa de **Node.js 20+** e Windows.
+Requer **Windows 10/11** e **Node.js 20+** (ou **Bun**).
 
 ```powershell
 git clone https://github.com/jjuniornoc-rgb/x-disk.git
@@ -135,49 +142,55 @@ cd x-disk
 npm install
 ```
 
-1. **Chave do app no Telegram (opcional no build):** você pode informar seu `api_id`/`api_hash` diretamente na tela de login ao abrir o app. Se preferir embutir no `.exe`, crie um app em [my.telegram.org](https://my.telegram.org) → *API development tools*, compile uma vez e grave em `src/chave-api.dat` (não vai para o repositório):
+1. **Chave do app no Telegram (opcional no build):** você pode informar `api_id`/`api_hash` direto na tela de login. Para embutir no build (`src/chave-api.dat`, ignorado pelo git):
    ```powershell
    npm run build
    node build/definir-chave.js <api_id> <api_hash>
    ```
-   Não use chaves de aplicativos oficiais do Telegram (é contra os termos e pode bloquear contas).
-2. **Programas de apoio** em `vendor/` (não ficam no repositório por serem binários):
+   Use apenas uma chave própria gerada em [my.telegram.org](https://my.telegram.org) → *API development tools*.
+2. **Binários em `vendor/`** (não ficam no repositório):
    - `vendor/rclone.exe` — [rclone para Windows 64 bits](https://rclone.org/downloads/) (MIT)
    - `vendor/winfsp.msi` — [WinFsp 2.x](https://github.com/winfsp/winfsp/releases) (GPLv3 com exceção FLOSS)
-3. Rodar e gerar:
-   - `rodar.bat` — abre em modo desenvolvimento
-   - `npm test` — testes (o teste de unidade real precisa do WinFsp)
-   - `build.bat` — gera o instalador e o portátil em `dist\`
+3. **Executar, testar e empacotar:**
+   - `rodar.bat` — compila e abre o app em desenvolvimento
+   - `npm test` — executa a suíte de testes (`sync`, `pastas`, `login/cache`, `ícones` e `drive`)
+   - `build.bat` — gera instalador e portátil em `dist\`
+
+---
 
 ## Estrutura do projeto
 
-| Pasta / arquivo | O que é |
+| Pasta / arquivo | Função |
 |---|---|
-| `main.ts`, `preload.ts` | processo principal do Electron, bandeja e ponte segura com a tela (compilado para `out/`) |
-| `renderer/` | interface (HTML, Tailwind CSS, `app.ts`, `entalho.ts` e `mascote.ts`) |
-| `src/engine.ts` | liga tudo: login, índice, servidor, montagem, sincronização |
-| `src/telegram.ts` | conexão com o Telegram (GramJS), envio e leitura em pedaços, cache de prévias |
-| `src/webdav.ts` | servidor WebDAV local que a unidade usa |
-| `src/index-store.ts` | índice de pastas e arquivos |
-| `src/mount.ts` | montagem com rclone + WinFsp (ou `net use`) |
-| `src/sync.ts`, `src/pastas.ts` | sincronização de conversas e pastas = canais privados |
-| `src/previas.ts`, `src/miniaturas.ts` | cache de carregamento e pré-carregador de ícones/miniaturas |
-| `test/` | testes automáticos (`npm test`) |
-| `build/` | ícone, script do instalador (WinFsp) e gravador da chave |
-| `docs/imagens/` | imagens deste README |
+| `main.ts`, `preload.ts` | processo principal do Electron, bandeja, notificações e ponte IPC |
+| `renderer/` | telas HTML, Tailwind CSS v4 (`input.css`), `app.ts`, `entalho.ts` e `mascote.ts` |
+| `src/engine.ts` | orquestrador: login, índice, WebDAV, montagem e ciclos de sync |
+| `src/telegram.ts` | cliente MTProto (GramJS), envio/leitura em partes e metadados de mídia |
+| `src/webdav.ts` | servidor WebDAV local usado pelo rclone / Windows |
+| `src/index-store.ts` | árvore de pastas/arquivos, lixeira e backup versionado |
+| `src/mount.ts` | montagem com rclone + WinFsp (ou `net use`) e verificação SHA-256 dos binários |
+| `src/sync.ts`, `src/pastas.ts` | sincronização de conversas e espelhamento bidirecional Pastas ↔ Canais |
+| `src/previas.ts`, `src/miniaturas.ts` | cache de prévias (início/fim) e pré-carregador de miniaturas no Windows |
+| `src/entalho.ts`, `src/notificar.ts` | janela flutuante do Entalho / Ilha e notificações nativas |
+| `test/` | testes automatizados (`npm test`) |
+| `build/` | geração de ícone, `installer.nsh`, proteção (`bytenode`) e empacotamento |
+| `docs/imagens/` | capturas e diagramas deste README |
 
-Regra importante de código: nunca use `fs.*Sync` em letras de unidade no processo principal. Ele mesmo serve os arquivos da unidade e uma chamada síncrona trava tudo. Use `fs.promises`.
+> **Regra crítica:** nunca use `fs.*Sync` em letras de unidade no processo principal — como ele mesmo serve o WebDAV da unidade, chamadas síncronas causam deadlock. Use sempre `fs.promises`.
+
+---
 
 ## Segurança e privacidade
 
-- **Cada pessoa usa a própria conta.** Canal, índice e sessão ficam só no computador e na conta de quem usa.
-- **Sessão cifrada pelo Windows** (DPAPI, via `safeStorage` do Electron). Perdeu o PC? Encerre a sessão no celular em Configurações › Dispositivos.
-- **O programa nunca pede a senha da sua conta**, só o código do Telegram ou a senha de duas etapas, se você tiver.
-- **Sem telemetria** e sem servidor intermediário: o PC fala direto com o Telegram.
-- Use com bom senso: o Telegram não foi criado como serviço de backup. Mantenha cópia do que é insubstituível em mais de um lugar.
+- **Conta própria:** sessão, índice e canais pertencem apenas à sua conta do Telegram.
+- **Credenciais cifradas:** tokens e chaves são protegidos com **DPAPI** (`safeStorage` do Electron).
+- **Zero telemetria:** nenhuma conexão externa além do Telegram oficial.
+- **Boas práticas:** o Telegram não substitui backup redundante; mantenha cópia extra de arquivos insubstituíveis.
+
+---
 
 ## Licença e créditos
 
-Licença **MIT**; veja [LICENCA.txt](LICENCA.txt). Não é afiliado ao Telegram.
+Distribuído sob licença **MIT** ([LICENCA.txt](LICENCA.txt)). Projeto independente, sem afiliação com o Telegram.
 
-Usa: [Electron](https://www.electronjs.org/) (MIT), [GramJS](https://github.com/gram-js/gramjs) (MIT), [rclone](https://rclone.org/) (MIT) e **WinFsp - Windows File System Proxy**, Copyright (C) Bill Zissimopoulos ([github.com/winfsp/winfsp](https://github.com/winfsp/winfsp)) — GPLv3 com exceção FLOSS (licença em `vendor/LICENSE-winfsp.txt`).
+Tecnologias utilizadas: [Electron](https://www.electronjs.org/) (MIT), [GramJS](https://github.com/gram-js/gramjs) (MIT), [rclone](https://rclone.org/) (MIT) e **WinFsp - Windows File System Proxy**, Copyright (C) Bill Zissimopoulos ([github.com/winfsp/winfsp](https://github.com/winfsp/winfsp)) — GPLv3 com exceção FLOSS (licença em `vendor/LICENSE-winfsp.txt`).
