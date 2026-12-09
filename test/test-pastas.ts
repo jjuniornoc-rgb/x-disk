@@ -1,0 +1,216 @@
+// Pastas = canais privados, com um Telegram falso e o servidor da unidade de verdade (HTTP/WebDAV).
+import assert from 'assert';
+import os from 'os';
+import path from 'path';
+import fs from 'fs';
+import http from 'http';
+import { IndexStore } from '../src/index-store';
+import { DriveServer } from '../src/webdav';
+import { Pastas } from '../src/pastas';
+import { mesclarIndices } from '../src/sync';
+import type { FileNode } from '../src/types';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tdpastas-'));
+const agora = () => Math.floor(Date.now() / 1000);
+
+class FakeTG {
+  [k: string]: any;
+  constructor() { this.canais = new Map(); this.prox = 100; this.main = { msgs: new Map(), n: 1 }; this.apagadas = []; this.chamadasCriar = 0; }
+  _box(ref) { return ref ? this.canais.get(String(ref.id)) : this.main; }
+  novoCanal(t) { const id = String(this.prox++); this.canais.set(id, { id, hash: 'h' + id, title: t, msgs: new Map(), n: 1 }); return { type: 'channel', id, hash: 'h' + id }; }
+  postar(ref, nome, dados, legenda?, date?) { const b = this._box(ref); const id = b.n++; b.msgs.set(id, { id, date: date || agora(), message: legenda || '', info: { name: nome, size: dados.length, mime: '' }, data: dados }); return id; }
+  async criarCanal(t) { this.chamadasCriar++; await new Promise((r) => setTimeout(r, 20)); return this.novoCanal(t); }
+  async renomearCanal(ref, t) { this.canais.get(ref.id).title = t; }
+  async uploadFile(local, name, caption, onP?, ref?) { const d = fs.readFileSync(local); return { msgId: this.postar(ref, name, d, caption), size: d.length }; }
+  async deleteMessages(ids, ref?) { const b = this._box(ref); ids.forEach((i) => { b.msgs.delete(i); this.apagadas.push((ref ? ref.id : 'tdc') + ':' + i); }); }
+  async encaminhar(de, ids, para) { const s = this._box(de), d = this._box(para); return ids.map((i) => { const m = s.msgs.get(i); if (!m) return null; const id = d.n++; d.msgs.set(id, { ...m, id }); return id; }); }
+  async mensagensExistem(ref, ids) { const b = this._box(ref); return ids.map((i) => b.msgs.has(i)); }
+  async canalExiste(ref) { return this.canais.has(String(ref.id)); }
+  async meusCanais() { return [...this.canais.values()].map((c) => ({ id: c.id, hash: c.hash, title: c.title })); }
+  async *varrerCanal(ref, minId) { const b = this._box(ref); for (const m of [...b.msgs.values()].reverse()) if (m.id > minId) yield { msg: m, info: m.info }; }
+  async *readRange(pt, s, e) { const m = this._box(pt.chat || null).msgs.get(pt.msgId); if (!m) throw Object.assign(new Error('sumiu'), { code: 'ENOENT' }); yield m.data.subarray(s, e + 1); }
+}
+
+function req(port, method, p, body?, headers = {}): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const r = http.request({ host: '127.0.0.1', port, method, path: p.split('/').map(encodeURIComponent).join('/'), headers: { Authorization: 'Bearer t', ...headers } }, (res) => {
+      const ch = []; res.on('data', (c) => ch.push(c)); res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(ch) }));
+    });
+    r.on('error', reject);
+    if (body) r.write(body);
+    r.end();
+  });
+}
+
+(async () => {
+  const tg = new FakeTG();
+  const index = new IndexStore(path.join(tmp, 'i.json'));
+  let srv;
+  const engine: any = { index, tg, log: () => {}, apagarOrfas: (p) => srv._deleteOrphans(p) };
+  const pa = new Pastas(engine);
+  pa._agendar = () => {}; // no teste chamamos processarPendentes na mão
+  srv = new DriveServer({ index, storage: tg, tmpDir: path.join(tmp, 't'), token: 't', log: () => {},
+    ganchos: { canalPara: (p) => pa.canalPara(p), aoCriarPasta: (p) => pa.aoCriarPasta(p), aoMover: (a, b, c) => pa.aoMover(a, b, c), antesDeApagar: (p) => pa.antesDeApagar(p) } });
+  const port = await srv.listen(0);
+  const url = (p) => p;
+
+  // 1) pasta nova na unidade -> canal privado; arquivos vão para o canal da pasta
+  assert.strictEqual((await req(port, 'MKCOL', url('/Fotos'))).status, 201);
+  const [r1, r2] = await Promise.all([req(port, 'PUT', '/Fotos/a.jpg', Buffer.from('AAAA')), req(port, 'PUT', '/Fotos/b.jpg', Buffer.from('BB'))]);
+  assert.strictEqual(r1.status, 201); assert.strictEqual(r2.status, 201);
+  await pa.processarPendentes();
+  assert.strictEqual(tg.chamadasCriar, 1, 'um canal só por pasta, mesmo com envios ao mesmo tempo');
+  const canalFotos = [...tg.canais.values()][0];
+  assert.strictEqual(canalFotos.title, 'Fotos');
+  assert.strictEqual(canalFotos.msgs.size, 2, 'arquivos guardados no canal da pasta');
+  assert.strictEqual((index.get('/Fotos/a.jpg') as FileNode).parts[0].chat.id, canalFotos.id);
+  await req(port, 'MKCOL', '/Fotos/2024');
+  await req(port, 'PUT', '/Fotos/2024/c.txt', Buffer.from('CCC'));
+  assert.strictEqual(canalFotos.msgs.size, 3, 'subpasta usa o canal da pasta de cima');
+  await req(port, 'PUT', '/solto.txt', Buffer.from('raiz'));
+  assert.strictEqual(tg.main.msgs.size, 1, 'arquivo na raiz vai para o canal principal');
+  assert.strictEqual((await req(port, 'GET', '/Fotos/a.jpg')).body.toString(), 'AAAA');
+  console.log('OK: pasta nova vira canal e guarda os arquivos');
+
+  // 2) mover arquivo para a pasta -> encaminha para o canal dela e apaga do principal
+  await req(port, 'MOVE', '/solto.txt', null, { Destination: '/Fotos/solto.txt' });
+  await pa.processarPendentes();
+  assert.strictEqual(tg.main.msgs.size, 0);
+  assert.strictEqual(canalFotos.msgs.size, 4);
+  assert.strictEqual((await req(port, 'GET', '/Fotos/solto.txt')).body.toString(), 'raiz');
+  console.log('OK: arquivo movido para a pasta vai para o canal dela');
+
+  // 3) renomear pasta -> renomeia canal
+  await req(port, 'MOVE', '/Fotos', null, { Destination: '/Imagens' });
+  assert.strictEqual(canalFotos.title, 'Imagens');
+  assert.ok(pa.entrada('/Imagens'));
+  console.log('OK: renomear a pasta renomeia o canal');
+
+  // 4) apagar arquivo vai para a lixeira (mensagem fica); apagar da lixeira apaga a mensagem do canal
+  await req(port, 'DELETE', '/Imagens/b.jpg');
+  assert.strictEqual(canalFotos.msgs.size, 4, 'na lixeira a mensagem continua');
+  assert.ok(!index.get('/Imagens/b.jpg'));
+  assert.ok((index.get('/Lixeira/Imagens/b.jpg') as FileNode).apagadoEm, 'vai para a lixeira com a data');
+  assert.strictEqual(pa.topo('/Lixeira/Imagens/b.jpg'), null, 'lixeira não vira canal');
+  await req(port, 'DELETE', '/Lixeira/Imagens/b.jpg');
+  assert.strictEqual(canalFotos.msgs.size, 3);
+  console.log('OK: apagar arquivo vai para a lixeira; esvaziar apaga no canal');
+
+  // 5) canal criado pelo celular vira pasta; envios do celular aparecem
+  const cel = tg.novoCanal('Meus backup de fotos');
+  tg.postar(cel, 'praia.jpg', Buffer.from('PRAIA'));
+  const pdfId = tg.postar(cel, 'nota.pdf', Buffer.from('PDF'));
+  await pa.detectar(); await pa.importar();
+  assert.ok(index.get('/Meus backup de fotos/praia.jpg'), 'canal novo virou pasta');
+  assert.strictEqual((await req(port, 'GET', '/Meus backup de fotos/praia.jpg')).body.toString(), 'PRAIA');
+  tg.postar(cel, 'depois.mp4', Buffer.from('V'));
+  await pa.detectar(); await pa.importar();
+  assert.ok(index.get('/Meus backup de fotos/depois.mp4'), 'envio novo pelo celular aparece');
+  await pa.importar();
+  assert.strictEqual(index.list('/Meus backup de fotos').length, 3, 'sem duplicar');
+  // os arquivos enviados pela unidade não são importados de novo
+  assert.deepStrictEqual(index.list('/Imagens').map((n) => n.path).sort(), ['/Imagens/2024', '/Imagens/a.jpg', '/Imagens/solto.txt']);
+  console.log('OK: canal criado no celular vira pasta sincronizada');
+
+  // 6) apagado no celular -> some da pasta; renomeado no celular -> pasta renomeada
+  tg.canais.get(cel.id).msgs.delete(pdfId);
+  await pa.verificarApagados();
+  assert.ok(!index.get('/Meus backup de fotos/nota.pdf'));
+  tg.canais.get(cel.id).title = 'Backup Celular';
+  await pa.detectar();
+  assert.ok(index.get('/Backup Celular/praia.jpg'), 'pasta acompanhou o nome do canal');
+  console.log('OK: apagar e renomear pelo celular reflete na unidade');
+
+  // 7) apagar a pasta inteira: canal e mensagens ficam; não volta sozinha; dá para trazer de volta
+  const antes = canalFotos.msgs.size;
+  await req(port, 'DELETE', '/Imagens');
+  assert.strictEqual(canalFotos.msgs.size, antes, 'apagar a pasta não apaga o canal');
+  await pa.detectar(); await pa.importar();
+  assert.ok(!index.get('/Imagens'), 'pasta tirada não volta sozinha');
+  for (const m of canalFotos.msgs.values()) m.date -= 3600; // mensagens antigas (recuperáveis)
+  pa.reativar(pa.lista().find((x) => x.path === '/Imagens').chave);
+  await pa.importar();
+  assert.ok(index.get('/Imagens/2024/c.txt'), 'volta no mesmo caminho (subpasta)');
+  assert.ok(index.get('/Imagens/a.jpg') && index.get('/Imagens/solto.txt'));
+  console.log('OK: apagar a pasta preserva o canal e dá para trazer de volta');
+
+  // 8) canal apagado no Telegram -> pasta sai da unidade
+  tg.canais.delete(cel.id);
+  await pa.detectar();
+  assert.ok(!index.get('/Backup Celular'));
+  console.log('OK: canal apagado no Telegram some da unidade');
+
+  // 9) outro computador: as pastas vão junto na mesclagem
+  const base = { rev: 1, nodes: [], meta: {} };
+  const local = index.toJSON();
+  const r = mesclarIndices(base, { rev: 1, nodes: [], meta: {} }, local);
+  assert.ok(Object.values(r.json.meta.pastas).some((e) => e.title === 'Imagens'));
+  console.log('OK: pastas-canal vão para os outros computadores');
+
+  // 10) rollback de _put quando pasta pai some durante o upload
+  await req(port, 'MKCOL', '/TempUp');
+  const origUp = tg.uploadFile.bind(tg);
+  let liberouUp: (() => void) | null = null;
+  tg.uploadFile = async (...args: any[]) => {
+    await new Promise<void>((res) => { liberouUp = res; });
+    return origUp(...args);
+  };
+  const putProm = req(port, 'PUT', '/TempUp/sumiu.bin', Buffer.from('DADOS'));
+  while (!liberouUp) await new Promise((r) => setTimeout(r, 10));
+  const antesMsgs = tg.main.msgs.size;
+  index.remove('/TempUp');
+  liberouUp();
+  const putRes = await putProm;
+  assert.strictEqual(putRes.status, 404, 'putFile sem pasta pai deve retornar 404');
+  assert.strictEqual(tg.main.msgs.size, antesMsgs, 'mensagem recém-enviada deve ser desfeita (sem órfã)');
+  tg.uploadFile = origUp;
+  console.log('OK: rollback de _put quando pasta pai desaparece no meio do envio');
+
+  // 11) corrida em realocar: arquivo substituído/removido durante encaminhar não corrompe índice nem deixa órfã
+  const destino = tg.novoCanal('DestinoCorrida');
+  index.mkdirp('/Corrida', true);
+  const idOrig = tg.postar(null, 'race.txt', Buffer.from('V1'));
+  index.putFile('/Corrida/race.txt', { size: 2, parts: [{ msgId: idOrig, size: 2 }] });
+  const msgsAntesDest = tg.canais.get(destino.id).msgs.size;
+  const origEnc = tg.encaminhar.bind(tg);
+  tg.encaminhar = async (de, ids, para) => {
+    const out = await origEnc(de, ids, para);
+    index.remove('/Corrida/race.txt');
+    index.putFile('/Corrida/race.txt', { size: 2, parts: [{ msgId: 9999, size: 2 }] });
+    return out;
+  };
+  await pa.realocar('/Corrida', destino as any);
+  assert.strictEqual((index.get('/Corrida/race.txt') as FileNode).parts[0].msgId, 9999, 'não sobrescreve arquivo substituído');
+  assert.strictEqual(tg.canais.get(destino.id).msgs.size, msgsAntesDest, 'mensagem encaminhada descartada do canal destino');
+  tg.encaminhar = origEnc;
+  console.log('OK: corrida em realocar preservou índice e apagou órfã');
+
+  // 12) processarPendentes não descarta as demais pastas quando uma falha
+  index.mkdirp('/Falha1', true);
+  index.mkdirp('/Sucesso2', true);
+  pa.pendentes.add('/Falha1');
+  pa.pendentes.add('/Sucesso2');
+  const origCriar = tg.criarCanal.bind(tg);
+  tg.criarCanal = async (t: string) => {
+    if (t === 'Falha1') throw new Error('FLOOD_WAIT_30');
+    return origCriar(t);
+  };
+  await pa.processarPendentes();
+  tg.criarCanal = origCriar;
+  assert.ok(pa.pendentes.has('/Falha1'), 'pasta que falhou continua na fila');
+  assert.ok(!pa.pendentes.has('/Sucesso2') && pa.entrada('/Sucesso2'), 'demais pastas ainda são processadas');
+  console.log('OK: processarPendentes preserva item com erro e segue fila');
+
+  // 13) _readBody limita corpo > 1 MiB (413) e PUT em pasta inexistente devolve 409 sem travar
+  const grandeBody = Buffer.alloc(1024 * 1024 + 32, 65);
+  const res413 = await req(port, 'PROPFIND', '/', grandeBody);
+  assert.strictEqual(res413.status, 413, 'PROPFIND > 1 MiB deve retornar 413');
+  const res409 = await req(port, 'PUT', '/NaoExiste/arq.bin', Buffer.alloc(4096, 66));
+  assert.strictEqual(res409.status, 409, 'PUT em pasta inexistente deve retornar 409');
+  console.log('OK: WebDAV retorna 413 em corpo > 1 MiB e 409 em PUT sem pasta pai');
+
+  await srv.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('TUDO OK');
+  process.exit(0);
+})().catch((e) => { console.error('FALHOU:', e); process.exit(1); });

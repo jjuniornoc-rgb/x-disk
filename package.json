@@ -1,0 +1,112 @@
+{
+  "name": "x-disk",
+  "version": "2.0.1",
+  "description": "x-Disk - use o Telegram como uma unidade de disco ilimitada no Windows",
+  "main": "out/main.js",
+  "author": "x-Disk",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "tsc -b test renderer && tailwindcss -i renderer/input.css -o renderer/tailwind.css --minify",
+    "dev": "npm run build && electron .",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node out/test/test-sync.js && node out/test/test-pastas.js && node out/test/test-login-cache.js && node out/test/test-icones.js && node out/test/test-drive.js",
+    "dist": "npm run build && node build/verificar-dist.js && node build/proteger.js && node build/limpar-dist.js && electron-builder --win nsis portable && node build/limpar-dist.js"
+  },
+  "build": {
+    "appId": "com.xdisk.app",
+    "productName": "x-Disk",
+    "copyright": "Copyright (c) 2026 x-Disk",
+    "files": [
+      {
+        "from": ".dist-stage/out",
+        "to": "out",
+        "filter": [
+          "main.js",
+          "main.jsc",
+          "preload.js"
+        ]
+      },
+      {
+        "from": ".dist-stage/renderer",
+        "to": "renderer",
+        "filter": [
+          "mascote.js",
+          "app.js",
+          "entalho.js"
+        ]
+      },
+      "renderer/index.html",
+      "renderer/entalho.html",
+      "renderer/tailwind.css",
+      "src/chave-api.dat",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/icon.ico",
+      "assets/icon.png"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "vendor",
+        "filter": [
+          "rclone.exe",
+          "winfsp.msi",
+          "LICENSE*"
+        ]
+      }
+    ],
+    "compression": "maximum",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "x-Disk",
+      "artifactName": "x-Disk-${version}-instalador.${ext}"
+    },
+    "portable": {
+      "artifactName": "x-Disk-${version}-portatil.${ext}"
+    }
+  },
+  "dependencies": {
+    "big-integer": "^1.6.52",
+    "bytenode": "^2.1.0",
+    "qrcode": "^1.5.4",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.11.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

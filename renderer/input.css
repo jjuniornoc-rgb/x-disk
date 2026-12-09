@@ -1,0 +1,348 @@
+@import "tailwindcss";
+@source "./index.html";
+@source "./entalho.html";
+@source "./app.ts";
+@source "./entalho.ts";
+@source "./mascote.ts";
+
+@theme {
+  --color-bg: #000000;
+  --color-sidebar: #050506;
+  --color-surface: #0b0b0e;
+  --color-surface2: #141418;
+  --color-notch: #050507;
+  --color-ink: #f5f5f7;
+  --color-muted: #7c7c88;
+  --color-ok: #7df0c4;
+  --color-warn: #f59e0b;
+  --color-danger: #f87171;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, ui-monospace, monospace;
+}
+
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@layer base {
+  html, body {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+
+@keyframes anda {
+  0% { margin-left: -30%; }
+  100% { margin-left: 100%; }
+}
+@keyframes anda-ilha {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes pulso {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+@keyframes aparecerConteudo {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes m-piscar {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+@keyframes m-olhar {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(3.5px) translateY(-1.5px); }
+  70% { transform: translateX(-3px) translateY(-1px); }
+}
+@keyframes m-pulo {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.04); }
+}
+@keyframes m-respirar {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.96) translateY(1.5px); }
+}
+@keyframes m-tremer {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes m-zzz {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(5px, -8px) scale(1.1); }
+}
+
+/* Estados dinâmicos controlados por app.ts e entalho.ts (sem @layer para vencer @layer utilities do Tailwind v4) */
+  .oculto { display: none !important; }
+
+  .nav.ativo {
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 700;
+  }
+  .nav.ativo svg { opacity: 1; }
+
+  .aba.ativo {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  .hero-sync {
+    background: linear-gradient(135deg, #11251e 0%, #0d1412 45%, #0b0b0e 100%);
+    box-shadow: inset 0 1px 0 rgba(125, 240, 196, 0.16);
+  }
+  .sync-tab.ativo, .opt-tab.ativo {
+    background-color: #ffffff;
+    color: #000000;
+  }
+  .sync-tab.ativo .sync-cnt {
+    background-color: rgba(0, 0, 0, 0.12);
+    color: #000000;
+  }
+
+  .badge.ok {
+    background-color: rgba(125, 240, 196, 0.12);
+    color: #7df0c4;
+    border-color: rgba(125, 240, 196, 0.30);
+  }
+
+  .disco {
+    background: linear-gradient(135deg, #141a18 0%, #0d100f 48%, #0b0b0e 100%);
+    box-shadow: inset 0 1px 0 rgba(125, 240, 196, 0.08);
+  }
+  .disco.montado {
+    background: linear-gradient(135deg, #122921 0%, #0d1613 44%, #0b0b0e 100%);
+    border-color: rgba(125, 240, 196, 0.34);
+    box-shadow: inset 0 1px 0 rgba(125, 240, 196, 0.22);
+  }
+  .disco.arrastando {
+    border-color: #7df0c4;
+    background: linear-gradient(135deg, #193b2f 0%, #0f1d18 48%, #0b0b0e 100%);
+  }
+  .disco.montado .barra i { background-color: #7df0c4; }
+  .barra i.anda { width: 30%; animation: anda 1.4s ease-in-out infinite; }
+
+  .qrbox img:not([src]) { display: none; }
+
+  /* Switch toggle */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex: none;
+    cursor: pointer;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background-color: #141418;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    transition: 0.18s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 2px;
+    top: 2px;
+    background-color: #7c7c88;
+    border-radius: 50%;
+    transition: 0.18s;
+  }
+  .switch input:checked + .slider { background-color: #ffffff; border-color: #ffffff; }
+  .switch input:checked + .slider::before { transform: translateX(18px); background-color: #000000; }
+
+  /* Seletor visual Entalho / Ilha */
+  .estilo-card.ativo {
+    border-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+  .estilo-card.ativo .estilo-nome::after {
+    content: " ✓";
+    color: #7df0c4;
+  }
+
+  /* Itens gerados dinamicamente por app.ts */
+  .vazio { color: #7c7c88; margin: 0; font-size: 13px; }
+  .item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .item .tipo {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #141418;
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .item .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .barra { grid-column: 1 / -1; height: 5px; background: #141418; border-radius: 999px; overflow: hidden; }
+  .item .barra i { display: block; height: 100%; background: #ffffff; border-radius: 999px; transition: width 0.25s ease; }
+
+  .conv {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    color: #f5f5f7;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .conv:hover { background-color: #141418; }
+  .conv input { width: 16px; height: 16px; accent-color: #7df0c4; padding: 0; }
+  .conv .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv .tag { color: #7c7c88; font-size: 11.5px; white-space: nowrap; }
+  #listaPastas .conv { cursor: default; }
+  #listaPastas button {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    border-radius: 999px;
+    background: #141418;
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #listaPastas button:hover { background: #1d1d23; border-color: rgba(255, 255, 255, 0.34); }
+
+  .toast.erro {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+  }
+
+  /* ---------- Entalho / Ilha flutuante (entalho.html) ---------- */
+  .ilha {
+    width: 96px;
+    transform-origin: top center;
+    transform: translateY(-18px) scale(0.92);
+    opacity: 0;
+    transition:
+      transform 340ms cubic-bezier(0.22, 1.24, 0.36, 1),
+      opacity 200ms ease,
+      width 320ms cubic-bezier(0.22, 1.22, 0.36, 1),
+      border-radius 280ms ease,
+      margin-top 280ms cubic-bezier(0.22, 1.22, 0.36, 1),
+      border-color 0.16s;
+    will-change: transform, opacity, width;
+  }
+  .ilha.visivel { transform: translateY(0) scale(1); opacity: 1; }
+  .ilha.modo-ilha {
+    margin-top: 10px;
+    border-top-width: 1px;
+    border-radius: 999px;
+  }
+  .ilha.ocupada { width: 196px; }
+  .ilha.aberta {
+    width: 454px;
+    border-radius: 0 0 24px 24px;
+    border-color: rgba(125, 240, 196, 0.28);
+    background: linear-gradient(135deg, #122820 0%, #0a1210 45%, #050507 100%);
+  }
+  .ilha.modo-ilha.aberta {
+    border-radius: 24px;
+    border-top-color: rgba(125, 240, 196, 0.28);
+  }
+  .ilha.arrastando { border-color: #7df0c4; }
+  .ilha.arrastando .dropzone {
+    background-color: rgba(125, 240, 196, 0.15);
+    border-color: #7df0c4;
+  }
+  .ilha.aberta .compacto { display: none; }
+  .ilha.aberta .expandido {
+    display: flex;
+    animation: aparecerConteudo 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ponto.ok { background-color: #7df0c4; box-shadow: 0 0 8px rgba(125, 240, 196, 0.75); }
+  .ponto.ativo { background-color: #7df0c4; animation: pulso 1.1s infinite ease-in-out; }
+  .ponto.alerta { background-color: #f59e0b; }
+  .rotulo:empty { display: none; }
+  .bt-ico.ativo {
+    color: #7df0c4;
+    border-color: rgba(125, 240, 196, 0.36);
+    background-color: rgba(125, 240, 196, 0.13);
+  }
+  .barra-ilha i.anda { width: 42%; animation: anda-ilha 1.1s infinite ease-in-out; }
+  .pill.prim {
+    background-color: #f4f4f5;
+    color: #000000;
+    border-color: #f4f4f5;
+  }
+  .pill.prim:hover:not(:disabled) { opacity: 0.88; }
+
+  /* Animações das emoções do mascote Gatinho */
+  .mascote-svg .m-piscar { transform-origin: 50px 54px; animation: m-piscar 4.2s infinite ease-in-out; }
+  .mascote-svg .m-olhar { animation: m-olhar 2.4s infinite ease-in-out; }
+  .mascote-svg .m-pulso { transform-origin: 50px 54px; animation: pulso 1.3s infinite ease-in-out; }
+  .mascote-svg .m-zzz { animation: m-zzz 2.2s infinite ease-out; }
+  .mascote-svg .m-zzz2 { animation: m-zzz 2.2s 0.7s infinite ease-out; }
+  .mascote-svg.em-feliz .m-corpo,
+  .mascote-svg.em-rindo .m-corpo,
+  .mascote-svg.em-sucesso .m-corpo { transform-origin: 50px 70px; animation: m-pulo 1.6s infinite ease-in-out; }
+  .mascote-svg.em-surpreso .m-corpo { transform-origin: 50px 70px; animation: m-pulo 0.65s ease-out; }
+  .mascote-svg.em-bravo .m-corpo { transform-origin: 50px 60px; animation: m-tremer 0.45s infinite ease-in-out; }
+  .mascote-svg.em-dormindo .m-corpo { transform-origin: 50px 80px; animation: m-respirar 2.8s infinite ease-in-out; }
+  .emo-pill.ativo { background-color: #ffffff; color: #000000; border-color: #ffffff; }
+
+  /* Console estruturado da tela Registro */
+  .log-pill.ativo { background-color: #ffffff; color: #000000; border-color: #ffffff; }
+  .log-row {
+    display: grid;
+    grid-template-columns: 70px 68px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 7px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  .log-row:hover { background-color: rgba(255, 255, 255, 0.025); }
+  .log-ts { color: #5c5c66; font-size: 11.5px; }
+  .log-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background-color: #141418;
+    color: #7c7c88;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .log-tag.ok { background-color: rgba(125, 240, 196, 0.12); color: #7df0c4; border-color: rgba(125, 240, 196, 0.30); }
+  .log-tag.rc { background-color: rgba(255, 255, 255, 0.06); color: #a1a1aa; border-color: rgba(255, 255, 255, 0.14); }
+  .log-tag.erro { background-color: rgba(248, 113, 113, 0.14); color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+  .log-msg { color: #d4d4d8; word-break: break-word; }
+  .log-msg.ok { color: #d8fff0; }
+  .log-msg.erro { color: #fecaca; }

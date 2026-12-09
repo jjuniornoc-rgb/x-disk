@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "composite": false, "rootDir": "..", "outDir": "../out", "strict": false },
+  "references": [{ "path": ".." }],
+  "include": ["./*.ts"]
+}
