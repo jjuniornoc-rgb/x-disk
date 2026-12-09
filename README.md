@@ -72,6 +72,8 @@ O Telegram não limita o espaço total que você guarda, só o tamanho de cada a
 - **Pastas = canais privados:** cada pasta criada na unidade vira um canal privado, e cada canal privado criado no celular vira uma pasta. Funciona nos dois sentidos, inclusive renomear.
 - **Vários computadores:** entre com a mesma conta em outro PC e a unidade aparece igual; as mudanças são mescladas, sem um PC apagar o trabalho do outro.
 - **Ícones e miniaturas rápidos:** cache de carregamento e pré-carregamento em segundo plano das miniaturas de fotos, vídeos, PDFs, documentos e dos ícones de programas.
+- **Entalho / Ilha flutuante:** barra compacta opcional no topo da tela para arrastar arquivos direto para a unidade, acompanhar envios e abrir o disco rápido (oculta automaticamente em tela cheia).
+- **Lixeira integrada:** arquivos apagados ficam em `\Lixeira` por 30 dias antes de sair do Telegram.
 - **Bandeja do sistema:** fechar a janela não desmonta; o app fica rodando quietinho.
 - **Registro em arquivo** (`registro.log`) para diagnóstico.
 
@@ -84,7 +86,9 @@ O Telegram não limita o espaço total que você guarda, só o tamanho de cada a
 | ![Entrando com o login salvo](docs/imagens/04-login-salvo.png) | ![Conversas para sincronizar](docs/imagens/05-sincronizar-conversas.png) |
 | **Login salvo:** nas próximas vezes entra sozinho. | **Sincronizar:** escolha de onde trazer seus arquivos. |
 | ![Pastas que viram canais privados](docs/imagens/06-pastas-canais.png) | ![Opções de cache e miniaturas](docs/imagens/07-opcoes-miniaturas.png) |
-| **Pastas = canais privados**, com "Trazer de volta". | **Opções:** cache, miniaturas, iniciar com o Windows. |
+| **Pastas = canais privados**, com "Trazer de volta". | **Performance:** cache de prévias e pré-carregador de miniaturas. |
+| ![Aparência: Entalho, Ilha e Humor do Gatinho](docs/imagens/07-opcoes-aparencia.png) | ![Entalho flutuante no topo da tela](docs/imagens/10-entalho.png) |
+| **Aparência:** escolha entre Entalho ou Ilha e o humor do mascote. | **Entalho flutuante:** arraste arquivos direto no topo da tela. |
 
 ![Registro do que o programa está fazendo](docs/imagens/08-registro.png)
 
@@ -126,7 +130,7 @@ Explorador do Windows ──► T: (WinFsp + rclone, cache local)
 Precisa de **Node.js 20+** e Windows.
 
 ```powershell
-git clone https://github.com/<sua-conta>/x-disk.git
+git clone https://github.com/jjuniornoc-rgb/x-disk.git
 cd x-disk
 npm install
 ```
@@ -150,7 +154,7 @@ npm install
 | Pasta / arquivo | O que é |
 |---|---|
 | `main.ts`, `preload.ts` | processo principal do Electron, bandeja e ponte segura com a tela (compilado para `out/`) |
-| `renderer/` | interface (HTML, CSS e `app.ts` compilado para `app.js`) |
+| `renderer/` | interface (HTML, Tailwind CSS, `app.ts`, `entalho.ts` e `mascote.ts`) |
 | `src/engine.ts` | liga tudo: login, índice, servidor, montagem, sincronização |
 | `src/telegram.ts` | conexão com o Telegram (GramJS), envio e leitura em pedaços, cache de prévias |
 | `src/webdav.ts` | servidor WebDAV local que a unidade usa |
